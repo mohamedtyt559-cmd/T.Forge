@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T FORGE | منصة مودات وإضافات ماين كرافت</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090b10;
+      --bg-card: #121622;
+      --bg-card-hover: #181e2e;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #ff2a5f;
+      --primary-glow: rgba(255, 42, 95, 0.35);
+      --secondary: #00f0ff;
+    }
+    body.java-mode {
+      --primary: #10b981;
+      --primary-glow: rgba(16, 185, 129, 0.35);
+      --secondary: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 15% 15%, var(--primary-glow), transparent 40%);
+      transition: background-image 0.4s ease;
+    }
+    .edition-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #06080c;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .edition-btn {
+      padding: 15px 10px;
+      border: none;
+      background: #0d111a;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+      border-bottom: 3px solid transparent;
+    }
+    .edition-btn:first-child { border-left: 1px solid var(--border-color); }
+    .edition-btn.active-bedrock {
+      background: linear-gradient(180deg, rgba(255,42,95,0.22), rgba(13,17,26,0.95));
+      color: #fff;
+      border-bottom-color: #ff2a5f;
+    }
+    .edition-btn.active-java {
+      background: linear-gradient(180deg, rgba(16,185,129,0.22), rgba(13,17,26,0.95));
+      color: #fff;
+      border-bottom-color: #10b981;
+    }
+    header {
+      padding: 25px 20px 15px;
+      text-align: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #fff, var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+      user-select: none;
+      display: inline-block;
+    }
+    .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-top: 6px; }
+    .controls {
+      max-width: 1100px;
+      margin: 15px auto 25px;
+      padding: 0 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .btn {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status-bar {
+      max-width: 1100px;
+      margin: 0 auto 15px;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .grid {
+      max-width: 1100px;
+      margin: 0 auto 50px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--primary); background: var(--bg-card-hover); }
+    .card-top { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #1e2536;
+      flex-shrink: 0;
+    }
+    .card-title { font-size: 1.1rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .card-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.07);
+      color: var(--secondary);
+      margin-top: 4px;
+    }
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .dl-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .loader {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #121622;
+      border: 1px solid var(--primary);
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-box h3 { margin-bottom: 12px; color: #fff; }
+    .modal-box label { display: block; font-size: 0.82rem; color: var(--secondary); margin: 8px 0 4px; }
+    .modal-box input, .modal-box select, .modal-box textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #090b10;
+      color: #fff;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="edition-switcher">
+    <button id="btn-bedrock" class="edition-btn active-bedrock" onclick="switchEdition('bedrock')">
+      📱 ماين كرافت بيدروك (Bedrock)
+    </button>
+    <button id="btn-java" class="edition-btn" onclick="switchEdition('java')">
+      💻 ماين كرافت جافا (Java)
+    </button>
+  </div>
+
+  <header>
+    <div class="logo" id="site-logo">T FORGE</div>
+    <p class="subtitle" id="edition-subtitle">قسم بيدروك: إضافات (.mcaddon / .mcpack) من CurseForge API</p>
+  </header>
+
+  <div class="controls">
+    <input type="text" id="search-input" class="search-box" placeholder="ابحث عن إضافة أو مود..." onkeyup="if(event.key==='Enter') runSearch()">
+    <button class="btn" onclick="runSearch()">بحث</button>
+  </div>
+
+  <div class="status-bar">
+    <span id="status-text">جاري التحميل...</span>
+    <span id="count-text"></span>
+  </div>
+
+  <main class="grid" id="mods-grid">
+    <div class="loader">⏳ جاري الاتصال...</div>
+  </main>
+
+  <!-- Admin Modal -->
+  <div class="modal" id="admin-modal">
+    <div class="modal-box">
+      <h3>⚙️ لوحة إدارة T FORGE</h3>
+
+      <label>🔑 مفتاح CurseForge API:</label>
+      <input type="text" id="cf-api-key" placeholder="مفتاح CurseForge API">
+      <button class="btn" style="width:100%; margin-bottom:14px;" onclick="saveApiKey()">حفظ المفتاح وتحديث البيدروك</button>
+
+      <hr style="border-color: rgba(255,255,255,0.1); margin: 12px 0;">
+
+      <label>➕ أو أضف إضافة يدوياً:</label>
+      <select id="adm-edition">
+        <option value="bedrock">بيدروك (Bedrock)</option>
+        <option value="java">جافا (Java)</option>
+      </select>
+      <input type="text" id="adm-title" placeholder="اسم الإضافة">
+      <input type="text" id="adm-tag" placeholder="التصنيف (Addon / Shader / PvP)">
+      <textarea id="adm-desc" rows="2" placeholder="وصف مختصر..."></textarea>
+      <input type="url" id="adm-url" placeholder="رابط التحميل المباشر">
+      <div class="modal-actions">
+        <button class="btn" style="background:#334155" onclick="closeAdmin()">إغلاق</button>
+        <button class="btn" onclick="saveCustomMod()">إضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const HARDCODED_CF_KEY = "$2a$10$xhl4Cnf6G6fIFf/NrdT/Gua6eE5ASgDPP06H6Z5veXCms3njKnebq";
+
+    let currentEdition = 'bedrock';
+    let logoClicks = 0;
+    let clickTimer = null;
+
+    function getCfKey() {
+      return localStorage.getItem('tforge_cf_key') || HARDCODED_CF_KEY || '';
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('cf-api-key').value.trim();
+      localStorage.setItem('tforge_cf_key', key);
+      alert('تم حفظ مفتاح CurseForge بنجاح!');
+      closeAdmin();
+      fetchMods(document.getElementById('search-input').value.trim());
+    }
+
+    function getCustomMods() {
+      try {
+        return JSON.parse(localStorage.getItem('tforge_custom_mods') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function switchEdition(ed) {
+      currentEdition = ed;
+      const btnBedrock = document.getElementById('btn-bedrock');
+      const btnJava = document.getElementById('btn-java');
+      const subtitle = document.getElementById('edition-subtitle');
+
+      if (ed === 'java') {
+        document.body.classList.add('java-mode');
+        btnJava.classList.add('active-java');
+        btnBedrock.classList.remove('active-bedrock');
+        subtitle.textContent = 'قسم جافا: مودات ماين كرافت جافا من Modrinth';
+      } else {
+        document.body.classList.remove('java-mode');
+        btnBedrock.classList.add('active-bedrock');
+        btnJava.classList.remove('active-java');
+        subtitle.textContent = 'قسم بيدروك: إضافات (.mcaddon / .mcpack) من CurseForge API';
+      }
+      fetchMods(document.getElementById('search-input').value.trim());
+    }
+
+    function runSearch() {
+      fetchMods(document.getElementById('search-input').value.trim());
+    }
+
+    async function fetchMods(query = '') {
+      const grid = document.getElementById('mods-grid');
+      const status = document.getElementById('status-text');
+      const count = document.getElementById('count-text');
+
+      grid.innerHTML = '<div class="loader">⏳ جاري جلب البيانات...</div>';
+
+      const customList = getCustomMods().filter(m =>
+        m.edition === currentEdition &&
+        (!query || m.title.toLowerCase().includes(query.toLowerCase()))
+      );
+
+      let items = [...customList];
+
+      if (currentEdition === 'bedrock') {
+        const cfKey = getCfKey();
+        if (!cfKey) {
+          grid.innerHTML = `
+            <div class="loader">
+              🔑 قسم البيدروك جاهز للربط بـ <b>CurseForge API</b>.<br><br>
+              اضغط على شعار <b>T FORGE</b> في الأعلى <b>5 مرات</b> وأدخل الرمز <b>2026</b> ثم الصق مفتاح الـ API الخاص بك.
+            </div>`;
+          status.textContent = '📱 بانتظار مفتاح CurseForge API';
+          count.textContent = '';
+          return;
+        }
+
+        try {
+          const url = `https://api.curseforge.com/v1/mods/search?gameId=78022&searchFilter=${encodeURIComponent(query)}&pageSize=20&sortField=2&sortOrder=desc`;
+          const res = await fetch(url, {
+            headers: {
+              'Accept': 'application/json',
+              'x-api-key': cfKey
+            }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && Array.isArray(data.data)) {
+            const cfItems = data.data.map(mod => ({
+              title: mod.name,
+              tag: (mod.categories && mod.categories[0]) ? mod.categories[0].name : 'Bedrock Addon',
+              desc: mod.summary || 'إضافة ماين كرافت بيدروك من CurseForge.',
+              downloads: formatNumber(mod.downloadCount),
+              url: (mod.links && mod.links.websiteUrl) ? mod.links.websiteUrl : 'https://www.curseforge.com/minecraft-bedrock',
+              icon: (mod.logo && mod.logo.thumbnailUrl) ? mod.logo.thumbnailUrl : 'https://cdn.modrinth.com/data/AANobbMI/icon.png'
+            }));
+            items = items.concat(cfItems);
+          }
+          status.textContent = '📱 قسم بيدروك (CurseForge Live)';
+        } catch (err) {
+          grid.innerHTML = `<div class="loader">⚠️ تعذر الاتصال بـ CurseForge (${err.message}). قد يمنع المتصفح الطلب المباشر بسبب CORS أو يكون المفتاح غير مفعّل بعد.</div>`;
+          return;
+        }
+      } else {
+        try {
+          const facets = encodeURIComponent('[["project_type:mod"]]');
+          const url = `https://api.modrinth.com/v2/search?query=${encodeURIComponent(query)}&facets=${facets}&limit=18`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && Array.isArray(data.hits)) {
+            const javaHits = data.hits.map(hit => ({
+              title: hit.title,
+              tag: 'Java Mod',
+              desc: hit.description || 'مود ماين كرافت جافا من Modrinth.',
+              downloads: formatNumber(hit.downloads),
+              url: `https://modrinth.com/mod/${hit.slug}`,
+              icon: hit.icon_url || 'https://cdn.modrinth.com/data/AANobbMI/icon.png'
+            }));
+            items = items.concat(javaHits);
+          }
+          status.textContent = '💻 قسم جافا (Modrinth Live)';
+        } catch (err) {
+          grid.innerHTML = '<div class="loader">⚠️ تعذر جلب مودات الجافا.</div>';
+          return;
+        }
+      }
+
+      renderCards(items);
+      count.textContent = `${items.length} عنصر`;
+    }
+
+    function renderCards(items) {
+      const grid = document.getElementById('mods-grid');
+      if (!items.length) {
+        grid.innerHTML = '<div class="loader">لا توجد نتائج مطابقة.</div>';
+        return;
+      }
+      grid.innerHTML = items.map(item => `
+        <div class="card">
+          <div>
+            <div class="card-top">
+              <img class="card-icon" src="${item.icon}" alt="icon" onerror="this.src='https://cdn.modrinth.com/data/AANobbMI/icon.png'">
+              <div>
+                <div class="card-title">${escapeHtml(item.title)}</div>
+                <span class="card-tag">${escapeHtml(item.tag)}</span>
+              </div>
+            </div>
+            <p class="card-desc">${escapeHtml(item.desc)}</p>
+          </div>
+          <div class="card-footer">
+            <span>⬇️ ${item.downloads || '0'}</span>
+            <a class="dl-btn" href="${item.url}" target="_blank" rel="noopener">تحميل</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function formatNumber(num) {
+      if (!num) return '0';
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num.toString();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('site-logo').addEventListener('click', () => {
+      logoClicks++;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+      if (logoClicks >= 5) {
+        logoClicks = 0;
+        const pin = prompt('أدخل رمز الإدارة:');
+        if (pin === '2026') {
+          document.getElementById('cf-api-key').value = getCfKey();
+          document.getElementById('admin-modal').classList.add('open');
+        }
+      }
+    });
+
+    function closeAdmin() {
+      document.getElementById('admin-modal').classList.remove('open');
+    }
+
+    function saveCustomMod() {
+      const title = document.getElementById('adm-title').value.trim();
+      const url = document.getElementById('adm-url').value.trim();
+      if (!title || !url) return alert('اكتب الاسم ورابط التحميل.');
+      const list = getCustomMods();
+      list.unshift({
+        edition: document.getElementById('adm-edition').value,
+        title,
+        tag: document.getElementById('adm-tag').value.trim() || 'Custom',
+        desc: document.getElementById('adm-desc').value.trim() || 'إضافة مخصصة.',
+        url,
+        icon: 'https://cdn.modrinth.com/data/AANobbMI/icon.png',
+        downloads: 'مميز'
+      });
+      localStorage.setItem('tforge_custom_mods', JSON.stringify(list));
+      closeAdmin();
+      fetchMods();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchMods();
+    });
+  </script>
+</body>
+        </html>
+        
